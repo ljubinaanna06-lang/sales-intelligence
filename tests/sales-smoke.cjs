@@ -39,6 +39,7 @@ const assert = require('node:assert/strict');
   await page.reload({waitUntil:'networkidle'});
   const restored=await page.evaluate(()=>({mode:dataMode,facts:tx.length,revenue:tx[0]?.revenue,planMode,plan:planRows[0]?.plan}));
   assert.deepEqual(restored,{mode:'import',facts:1,revenue:1000,planMode:'import',plan:1200},'atomic plan/fact after reload');
+  page.on('dialog',dialog=>dialog.accept());
   await page.evaluate(()=>restoreDemo());
   const reset=await page.evaluate(()=>({mode:dataMode,planMode,count:tx.length}));
   assert.equal(reset.mode,'demo');
