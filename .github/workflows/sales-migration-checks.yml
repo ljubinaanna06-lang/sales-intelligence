@@ -1,0 +1,25 @@
+name: Sales Intelligence migration checks
+on:
+  push:
+    branches: [reg-ru-migration-review]
+    paths: ['index.html', 'vendor/**', 'tests/**', '.github/workflows/sales-migration-checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test browser
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Check bundled Excel and financial behaviors
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/sales-server.log 2>&1 &
+          node tests/sales-smoke.cjs
