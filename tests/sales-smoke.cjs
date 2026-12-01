@@ -9,6 +9,15 @@ const assert = require('node:assert/strict');
   page.on('request',request=>{if(!request.url().startsWith('http://127.0.0.1:4173/'))external.push(request.url())});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
   assert.equal(await page.evaluate(()=>XLSX.version),'0.20.3','bundled Excel library');
+  await page.locator('.nav').filter({hasText:/^Данные$/}).click();
+  assert.equal(await page.locator('input[type=file]').count(),0);
+  assert(await page.getByRole('button',{name:'Импорт Excel / CSV'}).isDisabled());
+  assert(await page.getByRole('button',{name:'Экспортировать CSV'}).isEnabled());
+  await page.locator('.nav').filter({hasText:/^План-факт$/}).click();
+  assert.equal(await page.locator('input[type=file]').count(),0);
+  assert(await page.getByRole('button',{name:'Импорт бюджета'}).isDisabled());
+  await page.locator('.nav').filter({hasText:/^Дашборд$/}).click();
+  console.log('PASS public demo import controls disabled');
   const staticChecks=await page.evaluate(()=>{
    const csv=parseCSV('name;note;price\n"Customer, ""A""";"line 1\nline 2";1200\n');
    const row={date:'2026-02-25',order:'ORD-A',product:'P',category:'Retail',channel:'Website',client:'C',qty:'1',revenue:'1000',cost:'600',type:'sale'};
