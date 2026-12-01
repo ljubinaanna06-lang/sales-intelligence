@@ -83,6 +83,30 @@ const assert = require('node:assert/strict');
   assert.equal(finance.risks.profit,-30);
   assert(finance.safe,'safe detail handler');
   console.log('PASS expanded ABC XYZ RFM period end, plan and profitability, safe detail handler');
+  const security=await page.evaluate(()=>{
+   const raw='=1+1', quoted='A;"B"\nC';
+   return {formula:parseCSV('value\n'+csvCell(raw))[0].value,quoted:parseCSV('value\n'+csvCell(quoted))[0].value,negative:csvCell(-42)};
+  });
+  assert.deepEqual(security,{formula:"'=1+1",quoted:'A;"B"\nC',negative:'"-42"'});
+  await page.evaluate(()=>{localStorage.setItem(PLAN_STORAGE_KEY,'{broken')});
+  await page.reload({waitUntil:'networkidle'});
+  assert.equal(await page.evaluate(()=>dataMode),'demo');
+  const isolated=await browser.newPage();
+  await isolated.goto('http://127.0.0.1:4173/');
+  assert.equal(await isolated.evaluate(()=>dataMode),'demo');
+  assert.equal(await isolated.evaluate(()=>localStorage.getItem(PLAN_STORAGE_KEY)),null);
+  await isolated.close();
+  for(const width of [390,768,1440]){
+   await page.setViewportSize({width,height:900});
+   const count=await page.locator('.nav').count();
+   for(let i=0;i<count;i++){
+    await page.locator('.nav').nth(i).click();
+    const d=await page.evaluate(()=>({w:innerWidth,scroll:document.documentElement.scrollWidth,content:document.getElementById('content')?.textContent?.trim().length||0}));
+    assert(d.content>0,'section content '+i);
+    assert(d.scroll<=d.w+3,'section overflow '+i+' at '+width);
+   }
+  }
+  console.log('PASS CSV export escaping, malformed storage, fresh browser context and all navigation sections');
   assert.deepEqual(external,[],'No external network requests');
   assert.deepEqual(errors,[],'No JavaScript page errors');
   console.log('PASS bundled SheetJS 0.20.3, XLSX import, CSV multiline, invalid date, required analytics, unknown type, duplicate, persisted plan/fact, independent math, reset, responsive 390/768/1440, offline network, JS errors');
