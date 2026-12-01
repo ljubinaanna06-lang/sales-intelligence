@@ -1,7 +1,7 @@
 name: Sales Intelligence migration checks
 on:
   push:
-    branches: [reg-ru-migration-review]
+    branches: [reg-ru-migration-review, demo-import-disabled]
     paths: ['index.html', 'vendor/**', 'tests/**', '.github/workflows/sales-migration-checks.yml']
   workflow_dispatch:
 permissions:
